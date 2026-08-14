@@ -19,16 +19,18 @@
 
 ## What KubeArmor does
 
-KubeArmor restricts what a workload is allowed to do at the system level. Process execution, file
-access, network operations, for pods, containers, and hosts.
+KubeArmor limits what a workload can do while it runs: which processes it can start, which files it
+can touch, which network calls it can make. It covers pods, containers, VMs, and bare metal.
 
-Most runtime security tools watch an action, then react. They kill the process or quarantine the pod
-*after* the code runs. KubeArmor decides inside the kernel, at a Linux Security Module hook, before
-the action completes. An unauthorized `exec` returns `Permission denied`. Nothing runs first.
+Most runtime security tools watch and then react. They spot a bad process and kill it, or they
+quarantine the pod, after the code has already run. KubeArmor asks the kernel to refuse instead. The
+check sits on a Linux Security Module hook, so an `exec` you did not allow returns `Permission
+denied` and the process never starts.
 
-<img src="https://raw.githubusercontent.com/kubearmor/KubeArmor/main/.gitbook/assets/diagrams/fig2-decision-point.svg" alt="Two timelines for the same syscall. In the detect and respond model the syscall completes, a probe copies the event, a userspace engine matches a rule, and a kill or quarantine response lands milliseconds to minutes later, by which time the data is read or gone. In the inline model the LSM hook checks the rule inside the same syscall, which returns Permission denied, so nothing ran." width="100%">
+<img src="https://raw.githubusercontent.com/kubearmor/KubeArmor/main/.gitbook/assets/diagrams/fig2-decision-point.svg" alt="Two ways to handle the same call. Detect and respond lets the action run, ships the event to userspace, then sends a kill signal, by which time the file is already read, moved or deleted. KubeArmor checks the rule in the kernel, the call returns Permission denied, and nothing ran." width="100%">
 
-That is why KubeArmor can sandbox an untrusted workload, and a detect-and-respond engine cannot.
+That is what lets you sandbox something you do not trust, which an engine that only detects and
+responds cannot do.
 
 ## Start here
 
@@ -49,7 +51,7 @@ helm upgrade --install kubearmor-operator kubearmor/kubearmor-operator -n kubear
 
 ## Repositories worth knowing
 
-Around 40 repositories live here. These six are the ones a new visitor needs.
+There are around 40 repositories here. Start with these six.
 
 | Repository | What it is |
 |---|---|
